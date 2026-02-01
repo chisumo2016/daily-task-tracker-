@@ -27,3 +27,6 @@
 
        To add PHP DOC automatically to our models 
             php artisan ide-helper:models -RW
+
+# AUTHENTICATED  OVERVIEW
+    We need the authenticated to create task and category
