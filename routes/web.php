@@ -20,7 +20,7 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/forget-password',   [PasswordResetController::class, 'showForgetPasswordForm'])->name('password.request');
     Route::post('/forget-password',  [PasswordResetController::class, 'sendPasswordResetEmail'])
-        ->middleware('throttle.password-reset-request')
+        ->middleware('throttle:password-reset-request')
         ->name('password.email');
     Route::get('/reset-password/{token}',  [PasswordResetController::class, 'showResetPasswordForm'])->name('password.reset');
     Route::post('/reset-password',  [PasswordResetController::class, 'resetPassword'])
