@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\EmailVerificationController;
@@ -45,6 +46,7 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth' ,'verified'])->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('/categories', CategoryController::class)->except(['show']);
 
     Route::redirect('/' , '/dashboard');
 });
