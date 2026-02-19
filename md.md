@@ -196,7 +196,207 @@
         
             }
 
+# AUTHORIZATION  POLICIES / PERMISSIONS   - FOR SECURITY ISSUES
 
+    AUTHENTICATION VS  AUTHORIZATION
+        User 
+        |
+        |
+        AUTHENTICATION
+            .Who are you ?
+            Verify identinty:
+
+                : Email & Password
+                : Login credentials
+                : Session
+            Answer: You are John Doe
+
+        AUTHORIZATION  
+
+            . what can you do ?
+            Chech permissions:
+                : Can you view this ?
+                : Can you edit this ?
+                : Can you delete this ?
+            Answer : You can view but not delete 
+
+            |
+            |
+        Access
+            Granted / Denied 
+
+        Authentication isnot equal to Authorization
+        Identity  isnot equal to Permission
+
+    AUTHENTICATION COMES FIRST
+
+    Me as main user , I can delete some information ,this is big security concern .
+    Prevent it manual in controller
+           if ($category->user_id !== auth()->id()) {
+                abort(403);
+            }
+
+          2: Via Request class
+                  public function authorize(): bool
+                    {
+                        //return true;
+                        return $this->category->user_id === Auth::id();
+                    }
+
+# GATES AND POLICIES 
+      This this as routes and controllers
+      
+    AUTHORIZATION 
+
+# TYPE OF PERMISSIONS 
+    1: Simple  / Global (most applicable)
+
+    Gates
+        Like Routes
+        Simple and closure based .
+
+    Characteristics
+        Define in service provider
+        Simple closure functions
+        Most applicable to global actions 
+        Can work with models too.
+
+    Best for
+        Can access admin dashboard ?
+        Can upload files ? 
+        Has beta features access ?
+
+    2: Model-specific (Tied to resources)
+
+    Policies
+        Like Controllers
+        class-based and organized.
+
+    Characteristics
+        Separated class files
+        Grouped authorization logic
+        Recommended for models
+        Handle model instances
+
+    Best for
+        Can edit THIS post  ?
+        Can delete THIS category ?
+        Can view THIS task ?
+
+    Gate Definition:
+        Gate::define('access-admin',fn($user) => $user->is_admin);
+
+    Usage:
+        Gate::allows('acces-admin')
+        Gate::authorize('acces-admin')
+
+    Policy Class:
+
+        class CategoryPolicy {
+        
+        public function delete(Category $category)
+            {
+                return $user->id === $category->user_id;
+            }
+        }
+    Usage :
+        $user->can('delete', $category)
+        @can('delete', $category)
+        
+
+# GENERATE POLICY
+    php artisan make:policy CategoryPolicy --model=Category
+
+    Logic
+         public function view(User $user, Category $category): bool
+            {
+                return $user->id === $category->user_id;
+            }
+
+         2: 
+             public function view(User $user, Category $category): bool
+            {
+                return $user->is($category->user);
+            }
+
+         3:
+             public function view(User $user, Category $category): bool
+                {
+                    returnc$category->user()->is($user);
+                }
+
+# CAN OR NOT CAN
+    Apply in the controller level .
+         public function edit(Category $category)
+            {
+                if (Auth::user()->cannot('view', $category)){
+                    abort(403);
+                }
+                return view('admin.pages.categories.edit', compact('category'));
+            }
+
+        public function edit(Category $category)
+        {
+            if (\Auth::user()->cannot('manage', $category)){
+                abort(403);
+            }
+            return view('admin.pages.categories.edit', compact('category'));
+        }
+
+    Apply this in middlware or the blade as well / route level
+        1:
+        
+        Route::middleware(['auth' ,'verified', 'can:manage,category'])->group(function () {
+        
+            Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+            Route::resource('/categories', CategoryController::class)->except(['show']);
+        
+            Route::redirect('/' , '/dashboard');
+        });
+
+        2:
+
+        Route::middleware(['auth' ,'verified'])->group(function () {
+    
+            Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+            Route::resource('/categories', CategoryController::class)
+                ->except(['show'])
+                ->middlewareFor(['edit' ,'update' ,'destroy'], 'can:manage,category');
+        
+            Route::redirect('/' , '/dashboard');
+        });
+
+    Apply via form request as well
+            class UpdateCategoryRequest extends FormRequest
+            {
+                /**
+                * Determine if the user is authorized to make this request.
+                */
+            public function authorize(): bool
+            {
+            return \Auth::user()->can('manage', $this->category);
+            }
+        
+
+        kuombea ndoa ya Boaz, Sebastian @jackline Mziray 
+        WAGONJWA
+        john dotto
+        Fiona
+        Nuru
+        Paskalina
+        Ailisie
+        Angel
+        Ndege 
+
+        3. Wanaohitaji ndoa @Ana Paul 
+        4. @Fabrice apate kazi
+        5. SILENT PRAYERS 
+    
+        Vivia - hormone inbalance
+        Anamshukru Mungu , afya ya si nzuri, pua na pain
+        Tuombee familia ya mtoto wake ,  hawendi kanisa . 
+
+            @Bernard Chisumo +255 748066054 get me later
 
 
 
