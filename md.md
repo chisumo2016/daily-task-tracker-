@@ -376,7 +376,116 @@
             {
             return \Auth::user()->can('manage', $this->category);
             }
+
+# API RESOURCES 
+    We're sending more data in the frontend which we dont need , where the API Comes in
+           public function index(Request $request)
+            {
+                $user = $request->user();
         
+                $categories = $user->categories()->latest()->paginate();
+        
+                return view('admin.pages.categories.index', compact('categories'));
+            }
+
+
+    Return json response like this is not got , as we say we dont want to return  ID
+           public function index(Request $request)
+            {
+                $user = $request->user();
+        
+                $categories = $user->categories()->latest()->paginate();
+        
+                return response()->json(compact('categories'));
+        
+               // return view('admin.pages.categories.index', compact('categories'));
+            }
+    We want the uuid , there more column we dont want to expose to api or front want .
+        Two options
+            Pass the hidden attribute via to the model like 
+                protected $hidden = ['id'];
+
+             public function index(Request $request)
+            {
+                $user = $request->user();
+        
+                $categories = $user->categories()->latest()->paginate();
+        
+                return $categories->toArray();
+            }
+
+            public function index(Request $request)
+            {
+                $user = $request->user();
+        
+                $categories = $user->categories()->latest()->get();
+        
+                return $categories->first();
+            }
+
+        TRANSFORMATION LAYERS
+         DTO , View model Pattern , or API RESOURCES
+
+    Transform you model into specific layer 
+
+# CREATE A RESOURCE
+    php artisan make:resource API/CategoryResource
+
+        public function toArray(Request $request): array
+            {
+                return [
+                    'id'            => $this->uuid,
+                    'name'          => $this->name,
+                    'created_at'    => $this->created_at?->format('M d, Y g:i A'),
+                    'updated_at'    => $this->created_at?->format('M d, Y g:i A'),
+                ];
+            }
+
+# MULTIPLE WAY TO SHOW THE RESOURCE
+    1:
+           public function index(Request $request)
+            {
+                $user = $request->user();
+        
+                $categories = $user->categories()->latest()->paginate();
+        
+                return new  CategoryResource($categories->first());
+            }
+
+    MIXING DOC BLOCK PHP
+        
+           /**
+            * @mixin \App\Models\Category
+            */
+
+# RESOURCE COLLECTION
+        php artisan make:resource API/CategoryCollection
+
+    These below you can pass into the model itseld
+    
+    #[UseResource()]
+    #[UseResourceCollection()]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         kuombea ndoa ya Boaz, Sebastian @jackline Mziray 
         WAGONJWA

@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
+ * @property string $uuid
  * @property string $name
  * @property int $user_id
  * @property Carbon|null $created_at
@@ -29,11 +30,15 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|Category whereUserId($value)
  * @mixin \Eloquent
  */
+
+
+
 class Category extends Model
 {
     use HasUuids ;
 
    protected $fillable = ['name'];
+
 
     public function uniqueIds(): array
     {
