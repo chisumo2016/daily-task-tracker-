@@ -22,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read Category|null $category
  * @property-read User $user
+ *
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task query()
@@ -35,11 +36,14 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|Task whereTitle($value)
  * @method static Builder<static>|Task whereUpdatedAt($value)
  * @method static Builder<static>|Task whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 class Task extends Model
 {
     use HasUuids;
+
+    protected $fillable = ['title', 'description', 'is_recurring', 'task_date', 'category_id'];
 
     public function uniqueIds(): array
     {
@@ -51,32 +55,29 @@ class Task extends Model
         return 'uuid';
     }
 
-    protected function casts() : array
+    protected function casts(): array
     {
         return [
             'is_recurring' => 'boolean',
             'completed_at' => 'datetime',
-            'task_date'    => 'datetime',
+            'task_date' => 'datetime',
         ];
     }
-
 
     /**
      * Task belong to a user  - inverse 1: m
      */
-
-    public function  user() : BelongsTo
+    public function user(): BelongsTo
     {
-      return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class);
     }
 
     /***
      * Task belong to category
     */
 
-    public function  category() : BelongsTo
+    public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
     }
-
 }
