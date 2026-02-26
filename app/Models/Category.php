@@ -17,9 +17,9 @@ use Illuminate\Support\Carbon;
  * @property int $user_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, Task> $tasks
+ * @property-read Collection<int, \App\Models\Task> $tasks
  * @property-read int|null $tasks_count
- * @property-read User $user
+ * @property-read \App\Models\User $user
  * @method static Builder<static>|Category newModelQuery()
  * @method static Builder<static>|Category newQuery()
  * @method static Builder<static>|Category query()
@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|Category whereName($value)
  * @method static Builder<static>|Category whereUpdatedAt($value)
  * @method static Builder<static>|Category whereUserId($value)
+ * @method static Builder<static>|Category whereUuid($value)
  * @mixin \Eloquent
  */
 

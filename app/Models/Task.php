@@ -13,16 +13,16 @@ use Illuminate\Support\Carbon;
  * @property string $uuid
  * @property string $title
  * @property string $description
- * @property bool $is_recurring
- * @property Carbon|null $task_date
+ * @property Carbon  $task_date
  * @property Carbon|null $completed_at
  * @property int $user_id
  * @property int|null $category_id
+ * @property int|null $recurring_task_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Category|null $category
- * @property-read User $user
- *
+ * @property-read \App\Models\Category|null $category
+ * @property-read \App\Models\RecurringTask|null $recurringTask
+ * @property-read \App\Models\User $user
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task query()
@@ -31,19 +31,26 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|Task whereCreatedAt($value)
  * @method static Builder<static>|Task whereDescription($value)
  * @method static Builder<static>|Task whereId($value)
- * @method static Builder<static>|Task whereIsRecurring($value)
+ * @method static Builder<static>|Task whereRecurringTaskId($value)
  * @method static Builder<static>|Task whereTaskDate($value)
  * @method static Builder<static>|Task whereTitle($value)
  * @method static Builder<static>|Task whereUpdatedAt($value)
  * @method static Builder<static>|Task whereUserId($value)
- *
+ * @method static Builder<static>|Task whereUuid($value)
  * @mixin \Eloquent
  */
 class Task extends Model
 {
     use HasUuids;
 
-    protected $fillable = ['title', 'description', 'is_recurring', 'task_date', 'category_id'];
+    protected $fillable = [
+        'title',
+        'user_id',
+        'recurring_task_id',
+        'description',
+        'task_date',
+        'category_id'
+    ];
 
     public function uniqueIds(): array
     {
@@ -79,5 +86,10 @@ class Task extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function recurringTask(): BelongsTo
+    {
+        return $this->belongsTo(RecurringTask::class);
     }
 }

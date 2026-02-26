@@ -46,3 +46,565 @@
             }
 
 # CONSOLE COMMANDS
+    It allow us to run the commanc in schedule 
+    We can create our own command 
+    Run schedule , generate recurring taks, manipulted data 
+         $validData['is_recurring'] = $request->boolean('is_recurring');
+    Prototype /MVP
+        Mixed semantics
+        No relationship tracking
+        Limited flexibility
+        Reporting and UI challenges
+
+
+    Introduce the new table called Recurring Task 
+        php artisan make:model RecurringTask -m
+
+        uuid
+        user_id
+        category_id
+        title
+        description
+        frequency
+        frequency_config
+        start_date
+        end_date
+        created_at
+        updated_at
+        deleted_at
+
+    php artisan make:migration add_recurring_task_id_to_tasks_table
+
+# DROP THE COLUMN
+     * @property bool $is_recurring FROM to 
+     @property bool $recurring_task_id in Task Model
+
+# ADD RELATIONSHI TO TASK 
+        public function recurringTask(): BelongsTo
+            {
+                return $this->belongsTo(RecurringTask::class);
+            }
+
+        php artisan make:command GenerateRecurringTask
+
+# local scope and global scope 
+    class based or anonyoous
+
+         protected static function booted()
+            {
+                static::addGlobalScope('active', function (Builder $builder) {
+                    
+                });
+            }
+
+    Local
+         #[Scope]
+            protected function active(Builder $query , Carbon $date):void
+            {
+                $query->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $date))
+                ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $date));
+            }
+
+    Booted method - lifecycle - model 
+            App\Models\RecurringTask::create(['title'=>'test', 'description'=>'test','frequency'=>'daily','user_id'=>'1',
+            'category_id' => '3'])
+
+    php artisan make:migration change_task_date_to_date_type
+
+# ASSUMING U HAVE MORE THAN 100 ,
+      $recurringTasks = RecurringTask::query()
+               ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+               ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+                ->get(); 
+      get() method will load 
+
+        recurringTasks = RecurringTask::query()
+               ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+               ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+                ->chunk(250,  func);
+
+# PREVIOOUS CODE
+                   public function handle()
+    {
+        //1: Determine which date we're generating the tasks for (default it to today }
+            $targetDate = today();
+
+        //1: Find all recurring task templates that are within their date and are no not marked as soft deleted
+            $recurringTasks = RecurringTask::query()
+               ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+               ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+                ->get();
+
+            if ($recurringTasks->isEmpty()) {
+                $this->info("No active recurring tasks found");
+
+                return self::FAILURE;
+            }
+
+            $this->info('Processing ' ,$recurringTasks->count() . ' recurring tasks templates .....');
+
+            $created = 0 ;
+            $skipped = 0 ;
+
+        foreach ($recurringTasks as $recurringTask) {
+        // For each recurring template, check if we should generate a task for this date based on frequency rules
+            if(! $this->isRecurringTaskDue($recurringTask , $targetDate)){
+                $skipped++;
+
+                continue;
+            }
+            // Verify we haven't already generated this task to prevent duplicates
+            $exists = Task::query()->where('recurring_task_id', $recurringTask->id)
+                    ->whereDate('task_date', $targetDate)
+                    ->exists();
+
+            if ($exists) {
+                $skipped++;
+
+
+                continue;
+            }
+
+            //Create tha task instance
+            Task::create([
+                'user_id' => $recurringTask->user_id,
+                'category_id' => $recurringTask->category_id,
+                'title' => $recurringTask->title,
+                'description' => $recurringTask->description,
+                'recurring_task_id' => $recurringTask->id,
+                'task_date' => $targetDate
+            ]);
+
+            $created++;
+        }
+        //Check if any recurring tasks have passed their end date and soft delete them
+        $expired = RecurringTask::query()->whereNotNull('end_date')->Where('end_date', '<', $targetDate)->delete();
+
+        //Output feedback so we know what happeend
+
+        $this->info('Created' .  $created  . '  recurring tasks');
+
+        if ($skipped > 0) {
+            $this->warn('Skipped' . $skipped . ' recurring tasks');
+        }
+
+        if ($expired > 0) {
+            $this->info('Archived' . $expired . ' expired  recurring tasks');
+        }
+
+        $this->newLine();
+
+        return self::SUCCESS;
+    }
+
+# OPTIONS 1
+        public function handle()
+    {
+        //1: Determine which date we're generating the tasks for (default it to today }
+            $targetDate = today();
+
+        //1: Find all recurring task templates that are within their date and are no not marked as soft deleted
+            $recurringTasks = RecurringTask::query()
+               ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+               ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+                ->chunkById(250, function ($recurringTasks){
+                    dd($recurringTasks);
+                });
+
+            if ($recurringTasks->isEmpty()) {
+                $this->info("No active recurring tasks found");
+
+                return self::FAILURE;
+            }
+
+            $this->info('Processing ' ,$recurringTasks->count() . ' recurring tasks templates .....');
+
+            $created = 0 ;
+            $skipped = 0 ;
+
+        foreach ($recurringTasks as $recurringTask) {
+        // For each recurring template, check if we should generate a task for this date based on frequency rules
+            if(! $this->isRecurringTaskDue($recurringTask , $targetDate)){
+                $skipped++;
+
+                continue;
+            }
+            // Verify we haven't already generated this task to prevent duplicates
+            $exists = Task::query()->where('recurring_task_id', $recurringTask->id)
+                    ->whereDate('task_date', $targetDate)
+                    ->exists();
+
+            if ($exists) {
+                $skipped++;
+
+
+                continue;
+            }
+
+            //Create tha task instance
+            Task::create([
+                'user_id' => $recurringTask->user_id,
+                'category_id' => $recurringTask->category_id,
+                'title' => $recurringTask->title,
+                'description' => $recurringTask->description,
+                'recurring_task_id' => $recurringTask->id,
+                'task_date' => $targetDate
+            ]);
+
+            $created++;
+        }
+        //Check if any recurring tasks have passed their end date and soft delete them
+        $expired = RecurringTask::query()->whereNotNull('end_date')->Where('end_date', '<', $targetDate)->delete();
+
+        //Output feedback so we know what happeend
+
+        $this->info('Created' .  $created  . '  recurring tasks');
+
+        if ($skipped > 0) {
+            $this->warn('Skipped' . $skipped . ' recurring tasks');
+        }
+
+        if ($expired > 0) {
+            $this->info('Archived' . $expired . ' expired  recurring tasks');
+        }
+
+        $this->newLine();
+
+        return self::SUCCESS;
+    }
+
+# OPTIONS 2 BY LAZY LOADING
+        public function handle()
+    {
+        //1: Determine which date we're generating the tasks for (default it to today }
+            $targetDate = today();
+
+        //1: Find all recurring task templates that are within their date and are no not marked as soft deleted
+            $recurringTasks = RecurringTask::query()
+               ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+               ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+                ->lazyById(250);
+
+            if ($recurringTasks->isEmpty()) {
+                $this->info("No active recurring tasks found");
+
+                return self::FAILURE;
+            }
+
+            $this->info('Processing ' ,$recurringTasks->count() . ' recurring tasks templates .....');
+
+            $created = 0 ;
+            $skipped = 0 ;
+
+        foreach ($recurringTasks as $recurringTask) {
+        // For each recurring template, check if we should generate a task for this date based on frequency rules
+            if(! $this->isRecurringTaskDue($recurringTask , $targetDate)){
+                $skipped++;
+
+                continue;
+            }
+            // Verify we haven't already generated this task to prevent duplicates
+            $exists = Task::query()->where('recurring_task_id', $recurringTask->id)
+                    ->whereDate('task_date', $targetDate)
+                    ->exists();
+
+            if ($exists) {
+                $skipped++;
+
+
+                continue;
+            }
+
+            //Create tha task instance
+            Task::create([
+                'user_id' => $recurringTask->user_id,
+                'category_id' => $recurringTask->category_id,
+                'title' => $recurringTask->title,
+                'description' => $recurringTask->description,
+                'recurring_task_id' => $recurringTask->id,
+                'task_date' => $targetDate
+            ]);
+
+            $created++;
+        }
+        //Check if any recurring tasks have passed their end date and soft delete them
+        $expired = RecurringTask::query()->whereNotNull('end_date')->Where('end_date', '<', $targetDate)->delete();
+
+        //Output feedback so we know what happeend
+
+        $this->info('Created ' .  $created  . ' recurring tasks');
+
+        if ($skipped > 0) {
+            $this->warn('Skipped ' . $skipped . ' recurring tasks');
+        }
+
+        if ($expired > 0) {
+            $this->info('Archived ' . $expired . ' expired  recurring tasks');
+        }
+
+        $this->newLine();
+
+        return self::SUCCESS;
+    }
+# OPTIONS 3 BY CURSOR
+
+         public function handle()
+    {
+        //1: Determine which date we're generating the tasks for (default it to today }
+            $targetDate = today();
+
+        //1: Find all recurring task templates that are within their date and are no not marked as soft deleted
+            $recurringTasks = RecurringTask::query()
+               ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+               ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+                ->cursor();
+
+            if ($recurringTasks->isEmpty()) {
+                $this->info("No active recurring tasks found");
+
+                return self::FAILURE;
+            }
+
+            $this->info('Processing ' ,$recurringTasks->count() . ' recurring tasks templates .....');
+
+            $created = 0 ;
+            $skipped = 0 ;
+
+        foreach ($recurringTasks as $recurringTask) {
+        // For each recurring template, check if we should generate a task for this date based on frequency rules
+            if(! $this->isRecurringTaskDue($recurringTask , $targetDate)){
+                $skipped++;
+
+                continue;
+            }
+            // Verify we haven't already generated this task to prevent duplicates
+            $exists = Task::query()->where('recurring_task_id', $recurringTask->id)
+                    ->whereDate('task_date', $targetDate)
+                    ->exists();
+
+            if ($exists) {
+                $skipped++;
+
+
+                continue;
+            }
+
+            //Create tha task instance
+            Task::create([
+                'user_id' => $recurringTask->user_id,
+                'category_id' => $recurringTask->category_id,
+                'title' => $recurringTask->title,
+                'description' => $recurringTask->description,
+                'recurring_task_id' => $recurringTask->id,
+                'task_date' => $targetDate
+            ]);
+
+            $created++;
+        }
+        //Check if any recurring tasks have passed their end date and soft delete them
+        $expired = RecurringTask::query()->whereNotNull('end_date')->Where('end_date', '<', $targetDate)->delete();
+
+        //Output feedback so we know what happeend
+
+        $this->info('Created ' .  $created  . ' recurring tasks');
+
+        if ($skipped > 0) {
+            $this->warn('Skipped ' . $skipped . ' recurring tasks');
+        }
+
+        if ($expired > 0) {
+            $this->info('Archived ' . $expired . ' expired  recurring tasks');
+        }
+
+        $this->newLine();
+
+        return self::SUCCESS;
+    }
+
+# RECOMMENDED WAY 
+      public function handle()
+    {
+        //1: Determine which date we're generating the tasks for (default it to today }
+            $targetDate = today();
+
+        //1: Find all recurring task templates that are within their date and are no not marked as soft deleted
+            $recurringTasks = RecurringTask::query()
+               ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+               ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+                ->chunkById(250);
+
+            if ($recurringTasks->isEmpty()) {
+                $this->info("No active recurring tasks found");
+
+                return self::FAILURE;
+            }
+
+            $this->info('Processing ' ,$recurringTasks->count() . ' recurring tasks templates .....');
+
+            $created = 0 ;
+            $skipped = 0 ;
+
+        foreach ($recurringTasks as $recurringTask) {
+        // For each recurring template, check if we should generate a task for this date based on frequency rules
+            if(! $this->isRecurringTaskDue($recurringTask , $targetDate)){
+                $skipped++;
+
+                continue;
+            }
+            // Verify we haven't already generated this task to prevent duplicates
+            $exists = Task::query()
+                ->where('recurring_task_id', $recurringTask->id)
+                ->whereDate('task_date', $targetDate)
+                ->exists();
+
+            if ($exists) {
+                $skipped++;
+
+
+                continue;
+            }
+
+            //Create tha task instance
+            Task::create([
+                'user_id'           => $recurringTask->user_id,
+                'category_id'       => $recurringTask->category_id,
+                'title'             => $recurringTask->title,
+                'description'       => $recurringTask->description,
+                'recurring_task_id' => $recurringTask->id,
+                'task_date'         => $targetDate
+            ]);
+
+            $created++;
+        }
+        //Check if any recurring tasks have passed their end date and soft delete them
+        $expired = RecurringTask::query()->whereNotNull('end_date')->Where('end_date', '<', $targetDate)->delete();
+
+        //Output feedback so we know what happeend
+
+        $this->info('Created ' .  $created  . ' recurring tasks');
+
+        if ($skipped > 0) {
+            $this->warn('Skipped ' . $skipped . ' recurring tasks');
+        }
+
+        if ($expired > 0) {
+            $this->info('Archived ' . $expired . ' expired  recurring tasks');
+        }
+
+        $this->newLine();
+
+        return self::SUCCESS;
+    }
+
+# NEW VERSION
+     public function handle()
+    {
+        //1: Determine which date we're generating the tasks for (default it to today }
+        $targetDate = today();
+
+        //1: Find all recurring task templates that are within their date and are no not marked as soft deleted
+        $recurringTaskQuery = RecurringTask::query()
+            ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+            ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+            ->whereDoesntHave('tasks',fn($q) => $q->whereDate('task_date', $targetDate));
+
+        $totalRecurringTasks = $recurringTaskQuery->count();
+
+        if (! $totalRecurringTasks) {
+            $this->info("No active recurring tasks found");
+
+            return self::FAILURE;
+        }
+
+        $this->info('Processing ', $totalRecurringTasks . ' recurring tasks templates.....');
+
+
+        $created = 0;
+        $skipped = 0;
+
+
+        $recurringTaskQuery->chunkById(
+            250,
+            function (Collection $recurringTasks) use ($targetDate, &$skipped, &$created) {
+                try {
+                    $insertTaskBatch = [];
+
+                    foreach ($recurringTasks as $recurringTask) {
+                        try {
+                            // For each recurring template, check if we should generate a task for this date based on frequency rules
+                            if (! $this->isRecurringTaskDue($recurringTask, $targetDate)) {
+                                $skipped++;
+
+                                continue;
+                            }
+
+                            $now = new \DateTime();
+                            //Create tha task instance
+                            $insertTaskBatch[] =[
+                                'uuid' => (string) Str::uuid7(),
+                                'user_id' => $recurringTask->user_id,
+                                'category_id' => $recurringTask->category_id,
+                                'title' => $recurringTask->title,
+                                'description' => $recurringTask->description,
+                                'recurring_task_id' => $recurringTask->id,
+                                'task_date' => $targetDate,
+                                'created_at' =>$now,
+                                'updated_at' =>$now,
+                            ];
+                        }catch (\Exception $exception){
+                            report($exception);
+                        }
+
+                    }
+
+                    if ($insertTaskBatch){
+                        Task::insert($insertTaskBatch);
+
+                        $created += count($insertTaskBatch);
+                    }
+                }catch (\Exception $exception){
+                    report($exception);
+                }
+        });
+
+
+        //Check if any recurring tasks have passed their end date and soft delete them
+        $expired = RecurringTask::query()->whereNotNull('end_date')->Where('end_date', '<', $targetDate)->delete();
+
+        //Output feedback so we know what happeend
+
+        $this->info('Created ' . $created . ' recurring tasks');
+
+        if ($skipped > 0) {
+            $this->warn('Skipped ' . $skipped . ' recurring tasks');
+        }
+
+        if ($expired > 0) {
+            $this->info('Archived ' . $expired . ' expired  recurring tasks');
+        }
+
+        $this->newLine();
+
+        return self::SUCCESS;
+    }
+
+# CREATE THE ARCHIVE COMMAND TO MAKE THE APPLICATION FLEXIBLE
+    php artisan make:command ArchieveExpiredRecurringTask
+
+# SCHEDULE RUN
+    php artisan schedule:run
+
+    routes/console.php
+        Schedule::command('auth:clear-resets')->daily();
+        Schedule::command('app:generate-recurring-task')
+        ->everyMinute()
+        ->runInBackground()
+        ->appendOutputTo(storage_path('logs/recurring-cron.log'));
+        Schedule::command('app:archive-expired-recurring-task')->daily();
+
+
+# SCHEDULE WORK
+    php artisan schedule:work
+
+        
+

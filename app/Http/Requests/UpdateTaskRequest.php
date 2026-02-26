@@ -25,9 +25,10 @@ class UpdateTaskRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string' ,'max:255'],
-            'category_uuid' => ['nullable', 'uuid'],
+            'category_id' => ['nullable'],
             'task_date' => ['nullable', 'date'],
-            'is_recurring' => ['nullable', 'boolean'],
+            //'category_uuid' => ['nullable', 'uuid'],
+            //'is_recurring' => ['nullable', 'boolean'],
         ];
     }
 

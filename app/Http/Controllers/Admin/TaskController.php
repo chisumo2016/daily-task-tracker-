@@ -79,7 +79,8 @@ class TaskController extends Controller
                $taskData['category_id'] = $category->id;
         }
 
-        unset($taskData['category_uuid']);
+         unset($taskData['category_uuid']);
+
          $request->user()->tasks()->create($taskData);
 
         return to_route('tasks.index')->with('success', 'Task created successfully');
@@ -121,7 +122,7 @@ class TaskController extends Controller
             unset($validData['category_uuid']);
         }
 
-        $validData['is_recurring'] = $request->boolean('is_recurring');
+       // $validData['is_recurring'] = $request->boolean('is_recurring');
 
         $task->fill($validData);
 
