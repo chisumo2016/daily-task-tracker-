@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
@@ -13,7 +14,7 @@ use Illuminate\Support\Carbon;
  * @property string $uuid
  * @property string $title
  * @property string $description
- * @property Carbon  $task_date
+ * @property Carbon $task_date
  * @property Carbon|null $completed_at
  * @property int $user_id
  * @property int|null $category_id
@@ -23,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property-read \App\Models\Category|null $category
  * @property-read \App\Models\RecurringTask|null $recurringTask
  * @property-read \App\Models\User $user
+ *
  * @method static Builder<static>|Task newModelQuery()
  * @method static Builder<static>|Task newQuery()
  * @method static Builder<static>|Task query()
@@ -37,11 +39,13 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|Task whereUpdatedAt($value)
  * @method static Builder<static>|Task whereUserId($value)
  * @method static Builder<static>|Task whereUuid($value)
+ *
  * @mixin \Eloquent
  */
 class Task extends Model
 {
     use HasUuids;
+    use HasFactory;
 
     protected $fillable = [
         'title',
@@ -49,7 +53,7 @@ class Task extends Model
         'recurring_task_id',
         'description',
         'task_date',
-        'category_id'
+        'category_id',
     ];
 
     public function uniqueIds(): array
@@ -65,7 +69,6 @@ class Task extends Model
     protected function casts(): array
     {
         return [
-            'is_recurring' => 'boolean',
             'completed_at' => 'datetime',
             'task_date' => 'datetime',
         ];

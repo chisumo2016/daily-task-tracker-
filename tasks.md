@@ -606,5 +606,82 @@
 # SCHEDULE WORK
     php artisan schedule:work
 
+#  DB FACTORIES AND SEEDERS
+    This factories as blueprints for creating fake model instances and seeder as the scripts that use those factories to populate
+        your database.
+    Model factories are classess that define how to generate fake instances of my models . They use the faker library under the hood to 
+     generate the realistic fake data .Thing like email , names , date , address 
+
+    - Create a user via tinker
+          
+    > User::factory()->create();
+    > User::factory()->countr(10)->create();
+    > User::factory(10)->create();
+
+    or make()
+        User::factory(10)->make();
+
+    Alternative to create user
+    
+     UserFactory::new()
+     UserFactory::new()->create()
+
+# CREATE FACTORY
+    php artisan make:factory CategoryFactory --model=Category
+        Category::factory()->create() ;
+        Category::factory()->create(['name'=>'test', 'user_id'=>1]) 
+        
+    Pass the reslationship to it .BelongsTo .model passed to
+        Category::factory()->for($user)create(['name'=>'test'])   or
+        Category::factory()->for(User::find(1))create(['name'=>'test'])   
+    To create a new user
+        Category::factory()->for(User::factory())create(['name'=>'test']) 
+
+    php artisan make:factory TaskFactory --model=Task
+            > Task::factory()->today()->completed()->create();
+            > Task::factory()->overdue()->withoutCategory();
+            > Task::factory()->overdue()->withoutCategory()->create()
+    php artisan make:factory RecurringTaskFactory --model=RecurringTask
+            > RecurringTask::factory()->daily()->create()
+            > RecurringTask::factory()->weekdays()->create()
+            > RecurringTask::factory()->weekdays(['monday', 'wednesday', 'fridaay'])->create();    
+            > RecurringTask::factory()->daily()->withEndDate('+6 months')->create();   
+            > RecurringTask::factory()->for(User::find(1))->create();  
+    Factory is good ,but u need to use Tinker to create each model ,NOT GREAT
+
+# SEEDER
+    Run in specific order to pupulatethe data 
+    database/seeders/DatabaseSeeder.php
+            public function run(): void
+            {
+                for($i = 0 ; $i < 50 ; $i++){
+                    \DB::table('categories')->insert([]);
+                    Category::create([
+                        'name' => 'Category ' .($i + 1),
+                        'user_id' => 1 //User::inRandomOrder()->first()->id,
+                    ]);
+                }
+            }
+    Create a delicated class for aeach model /
+            php artisan make:seeder UserSeeder
+            php artisan make:seeder TaskSeeder
+            php artisan make:seeder CategorySeeder
+            php artisan make:seeder RecurringTaskSeeder
+
+    Run the code ins seque based on relationship order
+                public function run(): void
+                {
+                    $this->call([
+                        UserSeeder::class,
+                        CategorySeeder::class,
+                        TaskSeeder::class,
+                        RecurringTaskSeeder::class,
+                    ]);
+                }
+            php artisan db:seed
+            php artisan db:seed --class=TaskSeeder
+            php artisan migrate:fresh --seed
+
+    
         
 

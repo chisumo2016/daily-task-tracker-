@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -31,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property-read int|null $notifications_count
  * @property-read Collection<int, \App\Models\Task> $tasks
  * @property-read int|null $tasks_count
+ *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static Builder<static>|User newModelQuery()
  * @method static Builder<static>|User newQuery()
@@ -44,12 +45,13 @@ use Illuminate\Support\Carbon;
  * @method static Builder<static>|User whereRememberToken($value)
  * @method static Builder<static>|User whereUpdatedAt($value)
  * @method static Builder<static>|User whereUuid($value)
+ *
  * @mixin \Eloquent
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable ,HasUuids;
+    use HasFactory, HasUuids ,Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -97,8 +99,8 @@ class User extends Authenticatable implements MustVerifyEmail
 
     /**
      * user can have many task
-    */
-    public function  tasks(): HasMany
+     */
+    public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
     }
@@ -109,6 +111,14 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function categories(): HasMany
     {
-      return $this->hasMany(Category::class);
+        return $this->hasMany(Category::class);
+    }
+
+    /**
+     * User can have many recurring tasks
+     */
+    public function recurringTasks(): HasMany
+    {
+        return $this->hasMany(RecurringTask::class);
     }
 }

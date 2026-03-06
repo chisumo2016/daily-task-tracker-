@@ -5,12 +5,19 @@
                 Tasks
             </h2>
 
-            @if ($tasks)
-                <a href="{{ route('tasks.create') }}"
-                   class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800">
-                    + New Task
+            <div class="flex items-center gap-3">
+                <a href="{{ route('recurring-tasks.index') }}"
+                   class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300 dark:hover:bg-gray-600 dark:focus:ring-offset-gray-800">
+                    Recurring Tasks
                 </a>
-            @endif
+
+                @if ($tasks)
+                    <a href="{{ route('tasks.create') }}"
+                       class="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800">
+                        + New Task
+                    </a>
+                @endif
+            </div>
         </div>
     </x-slot>
 
@@ -141,9 +148,6 @@
                                     <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Status
                                     </th>
-                                    <th class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
-                                        Recurring
-                                    </th>
                                     <th class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500 dark:text-gray-400">
                                         Actions
                                     </th>
@@ -174,10 +178,6 @@
                                                     Incomplete
                                                 </span>
                                             @endif
-                                        </td>
-
-                                        <td class="px-4 py-3 text-sm text-gray-600 dark:text-gray-400">
-                                            {{ $task->is_recurring ? 'Yes' : 'No' }}
                                         </td>
 
                                         <td class="px-4 py-3 text-right">
@@ -216,7 +216,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="6"
+                                        <td colspan="5"
                                             class="px-4 py-10 text-center text-sm text-gray-500 dark:text-gray-400">
                                             <p>No tasks found.</p>
 

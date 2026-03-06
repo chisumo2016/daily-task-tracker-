@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\RecurringTask;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -16,12 +17,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        for($i = 0 ; $i < 50 ; $i++){
-            \DB::table('categories')->insert([]);
-            Category::create([
-                'name' => 'Category ' .($i + 1),
-                'user_id' => 1 //User::inRandomOrder()->first()->id,
-            ]);
-        }
+        $this->call([
+            UserSeeder::class,
+            CategorySeeder::class,
+            TaskSeeder::class,
+            RecurringTaskSeeder::class,
+        ]);
     }
 }

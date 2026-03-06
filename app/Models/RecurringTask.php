@@ -3,14 +3,12 @@
 namespace App\Models;
 
 use App\Enums\TaskFrequency;
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Database\Query\Builder;
 
 /**
  * @property int $id
@@ -30,6 +28,7 @@ use Illuminate\Database\Query\Builder;
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Task> $tasks
  * @property-read int|null $tasks_count
  * @property-read \App\Models\User $user
+ *
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringTask newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringTask newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringTask onlyTrashed()
@@ -49,12 +48,14 @@ use Illuminate\Database\Query\Builder;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringTask whereUuid($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringTask withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|RecurringTask withoutTrashed()
+ *
  * @mixin \Eloquent
  */
 class RecurringTask extends Model
 {
     use HasUuids;
     use SoftDeletes;
+    use HasFactory;
 
     protected $fillable = [
         'user_id',
@@ -67,14 +68,13 @@ class RecurringTask extends Model
         'end_date',
     ];
 
-
     protected function casts(): array
     {
         return [
             'frequency' => TaskFrequency::class,
-            'frequency_config'  => 'array',
-            'start_date'        => 'date' ,
-            'end_date'           => 'date' ,
+            'frequency_config' => 'array',
+            'start_date' => 'date',
+            'end_date' => 'date',
         ];
     }
 
@@ -83,6 +83,10 @@ class RecurringTask extends Model
         return ['uuid'];
     }
 
+    public function getRouteKeyName(): string
+    {
+        return 'uuid';
+    }
 
     /**
      * Task belong to a user  - inverse 1: m
@@ -103,10 +107,8 @@ class RecurringTask extends Model
     /**
      * category can have many task
      */
-    public function  tasks(): HasMany
+    public function tasks(): HasMany
     {
         return $this->hasMany(Task::class);
     }
-
-
 }

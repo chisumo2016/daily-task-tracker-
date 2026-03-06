@@ -62,14 +62,4 @@
         <x-input-error class="mt-2" :messages="$errors->get('task_date')" />
     </div>
 
-    <!-- Is Recurring -->
-    <div class="flex items-center gap-2">
-        <x-input-label for="is_recurring" :value="__('Recurring task')" />
-        <x-checkbox
-            id="is_recurring"
-            name="is_recurring"
-            :checked="$task->is_recurring ?? false"
-        />
-        <x-input-error class="mt-2" :messages="$errors->get('is_recurring')" />
-    </div>
 </div>
