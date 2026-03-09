@@ -150,6 +150,8 @@ class TaskController extends Controller
 
         $task->save();
 
+        //return  response()->json(['completed' => $task->completed_at !== null]);
+
         $message = $task->completed_at ? 'Task marked as completed' : 'Task marked as incomplete';
 
         return back()->with('success', $message);
