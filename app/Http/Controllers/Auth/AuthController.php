@@ -2,64 +2,65 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Actions\Auth\RegisterUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Auth;
+use Illuminate\Auth\AuthManager;
 use Illuminate\Auth\Events\Registered;
+use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Redirector;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\Factory;
+use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    public  function  showLoginForm()
+    public function __construct(
+        private readonly AuthManager $auth ,
+        private  readonly Redirector $redirector ,
+        private  readonly  UrlGenerator $url,
+        private readonly Factory $view){ }
+
+    public  function  showLoginForm(): \View
     {
-        return view('auth.login');
+        return $this->view->make('auth.login');
     }
 
-    public function showRegistrationForm()
+    public function showRegistrationForm() : View
     {
-        return view('auth.register');
+        return $this->view->make('auth.register');
     }
 
     public function login(LoginRequest $request)
     {
-
         /*Authentication Logic*/
-        if (Auth::attempt($request->only('email' , 'password'), $request->boolean('remember'))) {
+        if ($this->auth->attempt($request->only('email' , 'password'), $request->boolean('remember'))) {
 
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard', absolute: false));
+            return $this->redirector->intended(route('dashboard', absolute: false));
         }
 
-        throw ValidationException::withMessages([
-            'email' =>'These credentials do not match our records',
-        ]);
 
-       // return back()->withInput()->withErrors(['email' => 'These credentials do not match our records']);
+        //return back()->withInput()->withErrors(['email' => 'These credentials do not match our records']);
+        return $this->redirector->back()
+            ->withErrors(['email' => 'These credentials do not match our records'])
+            ->withInput($request->except('password'));
     }
 
-    public function register(RegisterRequest $request): RedirectResponse
+    public function register(RegisterRequest $request, RegisterUser $registerUser): RedirectResponse
     {
-        $validated = $request->validated();
+        $user = $registerUser->handle($request->validated());
 
-        $user = User::create(
-            [
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => \Hash::make($validated['password']),
-            ]
-        );
+        $this->auth->login($user); //Auth::login($user);
 
-        //Dispatch  an Event
-        event(new Registered($user));
+        return $this->redirector->intended($this->url->route('dashboard', absolute: false));
 
-        Auth::login($user);
-
-        return redirect(route('dashboard', absolute: false));
     }
 
     public function logout(Request $request): RedirectResponse
@@ -70,7 +71,8 @@ class AuthController extends Controller
 
         $request->session()->regenerateToken();  //new crsf token
 
-        return redirect('/');
+        return $this->redirector->to('/');
+
     }
 
 }

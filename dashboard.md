@@ -10,3 +10,18 @@
         Clark work
     composer require barryvdh/laravel-debugbar --dev
     php artisan optimize:clear
+
+# AXIOS AND AJAX
+
+# AUTH CONTROLLER 
+       Refactoring the code 
+            Services
+            Action class
+        Inject into method or constructor
+        
+        Facaces vs dependency Injection
+
+           throw ValidationException::withMessages([
+            'email' =>'These credentials do not match our records',
+        ]);
+
