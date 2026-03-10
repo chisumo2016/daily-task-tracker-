@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Cache\CacheManager;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 readonly class CategoryCacheService
@@ -20,9 +21,12 @@ readonly class CategoryCacheService
      * @param Closure(): array $callback
      * @return array
      */
-    public function remember(int $userId, \Closure $callback) : array
+    public function remember(int $userId, \Closure $callback) : Collection
     {
-          return $this->cache->remember($this->getKey($userId),  3600 ,$callback);
+          return $this->cache->remember(
+              $this->getKey($userId),
+              3600 ,
+              $callback);
     }
 
     public  function getKey(int $userId): string
@@ -30,8 +34,8 @@ readonly class CategoryCacheService
         return  'categories.user.' . $userId;
     }
 
-    public function clear(int $id)
+    public function clear(int $userId)
     {
-        return $this->cache->forget($this->getKey($id));
+        return $this->cache->forget($this->getKey($userId));
     }
 }

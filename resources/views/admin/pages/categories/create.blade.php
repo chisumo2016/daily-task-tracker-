@@ -10,7 +10,7 @@
             <div class="bg-white shadow-sm dark:bg-gray-800 sm:rounded-lg">
                 <div class="p-6">
 
-                    <form method="POST" action="{{ route('categories.store') }}">
+                    <form method="POST" action="{{ route('categories.store') }}" x-data="{ submitting: false}" @submit="submitting = true">
                         @csrf
 
                         @include('admin.pages.categories._form')
@@ -21,8 +21,9 @@
                                 Cancel
                             </a>
 
-                            <x-primary-button>
-                                {{ __('Create Category') }}
+                            <x-primary-button ::disbaled="submitting">
+                               <span x-show="!submitting"> {{ __('Create Category') }}</span>
+                               <span x-show="submitting" x-cloak> {{ __('Creating  Category') }}</span>
                             </x-primary-button>
                         </div>
                     </form>

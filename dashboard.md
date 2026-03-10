@@ -79,5 +79,44 @@
             }
 
 # MODEL OBSERVER
-    
+    There are few ways we can listen that events
+        1: Defining customs events in the model and map them to cutoms event we created.
+            Then we can have the listener to listen thosse events
 
+              Pass the model life cycle events
+        
+                   protected $dispatchesEvents = [
+                    'created' => \App\Events\CategoryCreated::class,
+                    'updated' => \App\Events\CategoryUpdated::class,
+                    'deleted' => \App\Events\CategoryDeleted::class,
+            ];
+
+        2: By using the closure in the booted method , not well recommended
+               protected static function booted()
+                    {
+                        static self::created(function(Category $category) {});
+                    }
+
+        Define the life cycle of the model 
+        php artisan make:observer CategoryObserver --model=Category
+        
+        To listen via the model 
+                #[ObservedBy(CategoryObserver::class)]
+                class Category extends Model
+                {}
+
+        whener the category is created , updated apr deletedd the cach will be clear from observer
+        Trigger in models not on query builder or raw quaries .
+
+        In that case , we can get rid of 
+            class CreateCategory
+                   public  function execute(array $categoryData, User $user) : Category
+                    {
+                        /** @var Category $category*/
+                       return $user->categories()->create($categoryData);
+                
+                        $this->categoryCacheService->clear($user->id);
+                
+                       return  $category;
+                    }
+                }

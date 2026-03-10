@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Actions\Category\GetCategories;
+use App\Actions\Category\ResolveCategory;
+use App\Actions\Task\CreateTask;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
@@ -16,6 +18,11 @@ use Illuminate\View\View;
 
 class TaskController extends Controller
 {
+
+    public function __construct(private  readonly GetCategories $getCategories)
+    {
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -45,7 +52,9 @@ class TaskController extends Controller
             ->paginate()
             ->withQueryString();
 
-       $categories = $user->categories()->orderBy('name')->get();
+       //$categories = $user->categories()->orderBy('name')->get();
+
+        $categories = $this->getCategories->execute($request->user()->id);
        //$categories = $user->categories()->orderBy('name')->pluck('name','id')->toArray();
 
        //dd($categories);
@@ -56,9 +65,9 @@ class TaskController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request, GetCategories $getCategories)
+    public function create(Request $request)
     {
-        $categories = $getCategories->execute($request->user());
+        $categories = $this->getCategories->execute($request->user()->id);
 
         return view('admin.pages.tasks.create',['categories' => $categories ,'task' => new Task()]);
     }
@@ -66,26 +75,9 @@ class TaskController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreTaskRequest $request): RedirectResponse
+    public function store(StoreTaskRequest $request, CreateTask $createTask): RedirectResponse
     {
-        //$request->user()->tasks()->create($request->validated());
-
-        $taskData = $request->validated();
-
-        if ($request->filled('category_uuid')) {
-            $category = Category::where('uuid', $request->category_uuid)->first();
-
-            if (!$category || $request->user()->cannot('manage', $category)) {
-                throw ValidationException::withMessages([
-                    'category_uuid' => 'The given category does not exist.',
-                ]);
-            }
-               $taskData['category_id'] = $category->id;
-        }
-
-         unset($taskData['category_uuid']);
-
-         $request->user()->tasks()->create($taskData);
+        $createTask->execute($request->validated(), $request->user());
 
         return to_route('tasks.index')->with('success', 'Task created successfully');
     }
@@ -98,9 +90,10 @@ class TaskController extends Controller
         $task->load('category');
 
         //$categories = $task->user->categories()->orderBy('name')->pluck('name')->get();
-        $categories = $request->user()->categories()->orderBy('name')->pluck('name','uuid')->get()->toArray();
-        dd($categories);
+        //$categories = $request->user()->categories()->orderBy('name')->pluck('name','uuid')->get()->toArray();
+        //dd($categories);
 
+        $categories = $this->getCategories->execute($request->user()->id);
 
         return view('admin.pages.tasks.edit', compact('task', 'categories'));
 
@@ -109,29 +102,13 @@ class TaskController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateTaskRequest $request, Task $task): RedirectResponse
+    public function update(UpdateTaskRequest $request, Task $task, ResolveCategory $resolveCategory)
     {
         $validData = $request->validated();
 
-        $category = null;
-
-        if ($request->filled('category_uuid')) {
-            $category = Category::where('uuid', $request->category_uuid)->first();
-
-            if (! $category || $request->user()->cannot('manage', $category)) {
-                throw ValidationException::withMessages([
-                    'category_uuid' => 'The given category does not exist.',
-                ]);
-            }
-            $task->category()->associate($category);
-
-            unset($validData['category_uuid']);
-        }
-
-       // $validData['is_recurring'] = $request->boolean('is_recurring');
+        $validData['category_id'] = $resolveCategory->execute($validData['category_id'] ?? '', $request->user());
 
         $task->fill($validData);
-
         $task->save();
 
         return to_route('tasks.index')->with('success', 'Task updated successfully');

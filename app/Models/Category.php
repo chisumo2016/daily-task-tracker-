@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Observers\CategoryObserver;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -34,13 +36,14 @@ use Illuminate\Support\Carbon;
  */
 
 
-
+#[ObservedBy(CategoryObserver::class)]
 class Category extends Model
 {
     use HasUuids ;
     use HasFactory;
 
    protected $fillable = ['name'];
+
 
 
     public function uniqueIds(): array

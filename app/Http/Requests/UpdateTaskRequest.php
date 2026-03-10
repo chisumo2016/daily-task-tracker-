@@ -12,7 +12,7 @@ class UpdateTaskRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return \Auth::user()->can('manage', $this->task);
+        return $this->user()->can('manage', $this->task);
     }
 
     /**

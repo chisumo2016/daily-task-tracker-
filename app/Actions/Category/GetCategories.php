@@ -5,24 +5,27 @@ namespace App\Actions\Category;
 use App\Models\Category;
 use App\Models\User;
 use App\Services\CategoryCacheService;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class GetCategories
 {
     public function __construct(
-        private  readonly CategoryCacheService $categoryCacheService)
+        private   CategoryCacheService $categoryCacheService)
     {
     }
 
-    public  function execute(int $userId) : array
+    public  function execute(int $userId) : Collection
     {
         //return $user->categories()->orderBy('name')->pluck('name');
         //return $user->categories()->orderBy('name')->pluck('name')->get();
 
-        return $this->categoryCacheService($userId , fn() => Category::query()
+        return $this->categoryCacheService->remember(
+        $userId,
+        fn () => Category::query()
             ->where('user_id', $userId)
             ->orderBy('name')
-            ->pluck('name')
-            ->toArray());
+            ->get(['uuid','name'])
+    );
     }
 }

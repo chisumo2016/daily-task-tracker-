@@ -35,8 +35,8 @@
 
             @foreach ($categories as $category)
                 <option
-                    value="{{ $category->uuid }}"
-                    @selected(old('category_uuid', $task->category?->uuid) === $category->uuid)
+                    value="{{ $category->id }}"
+                    @selected(old('category_id', $task->category?->id) === $category->id)
                 >
                     {{ $category->name }}
                 </option>

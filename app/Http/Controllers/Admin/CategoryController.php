@@ -39,6 +39,7 @@ class CategoryController extends Controller
     public function store(StoreCategoryRequest $request, CreateCategory $creatCategory)
     {
         $categoryData = $request->validated();
+
         $creatCategory->execute($categoryData, $request->user());
 
         //$category = $request->user()->categories()->create($categoryData);
