@@ -1,14 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Category\CreateCategory;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreCategoryRequest;
-use App\Http\Requests\UpdateCategoryRequest;
-use App\Http\Resources\API\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use App\Actions\Category\CreateCategory;
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 
 class CategoryController extends Controller
 {
@@ -21,7 +22,7 @@ class CategoryController extends Controller
 
         $categories = $user->categories()->latest()->paginate();
 
-        return view('admin.pages.categories.index',['categories'=>$categories]);
+        return view('admin.pages.categories.index', ['categories' => $categories]);
     }
 
     /**
@@ -42,12 +43,11 @@ class CategoryController extends Controller
 
         $creatCategory->execute($categoryData, $request->user());
 
-        //$category = $request->user()->categories()->create($categoryData);
+        // $category = $request->user()->categories()->create($categoryData);
 
         return to_route('categories.index')->with('success', 'Category created successfully');
 
     }
-
 
     /**
      * Show the form for editing the specified resource.

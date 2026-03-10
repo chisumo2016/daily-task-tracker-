@@ -1,16 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\ResetPasswordRequest;
-use App\Http\Requests\SendPasswordResetEmailRequest;
 use App\Models\User;
-use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
-use Illuminate\Support\Str;
+use Illuminate\Auth\Events\PasswordReset;
+use App\Http\Requests\ResetPasswordRequest;
+use App\Http\Requests\SendPasswordResetEmailRequest;
 
 class PasswordResetController extends Controller
 {
@@ -43,7 +45,7 @@ class PasswordResetController extends Controller
     {
         $requestData = $request->validated();
 
-        $status = Password::reset($requestData, function (User $user, #[\SensitiveParameter] string $newPassword) {
+        $status = Password::reset($requestData, function (User $user, #[\SensitiveParameter] string $newPassword): void {
             $user->password = Hash::make($newPassword);
             $user->remember_token = Str::random(60);
             $user->save();
@@ -52,12 +54,12 @@ class PasswordResetController extends Controller
         });
 
         if ($status === Password::PASSWORD_RESET) {
-            return redirect()->route('login')->with('status', __($status)); //en langu
+            return redirect()->route('login')->with('status', __($status)); // en langu
         }
 
-        logger()->debug('Password reset failed', ['status' => $status , 'email' => $requestData['email'] ?? null]);
+        logger()->debug('Password reset failed', ['status' => $status, 'email' => $requestData['email'] ?? null]);
 
-       return back()->withInput($request->only('email'))->withErrors(['email' => 'Failed to reset your password.']);
-        //return back()->withInput()->withErrors(['email' => $request->string('email')]);
+        return back()->withInput($request->only('email'))->withErrors(['email' => 'Failed to reset your password.']);
+        // return back()->withInput()->withErrors(['email' => $request->string('email')]);
     }
 }

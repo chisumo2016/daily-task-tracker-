@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Models\Task;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class TaskSeeder extends Seeder
@@ -17,29 +18,29 @@ class TaskSeeder extends Seeder
         $users = User::with('categories')->get();
 
         foreach ($users as $user) {
-            $categories = $user->categories; //LAZY LOADING
+            $categories = $user->categories; // LAZY LOADING
 
             Task::factory()
-                ->count(rand(30,50))
+                ->count(rand(30, 50))
                 ->for($user)
                 ->for($categories->random())
                 ->create();
 
             Task::factory()
-                ->count(rand(5,10))
+                ->count(rand(5, 10))
                 ->for($user)
                 ->withoutCategory()
                 ->create();
 
             Task::factory()
-                ->count(rand(10,20))
+                ->count(rand(10, 20))
                 ->for($user)
                 ->for($categories->random())
                 ->completed()
                 ->create();
 
             Task::factory()
-                ->count(rand(5,10))
+                ->count(rand(5, 10))
                 ->for($user)
                 ->for($categories->random())
                 ->overdue()

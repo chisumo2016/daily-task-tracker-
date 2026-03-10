@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
+use App\Models\User;
 use App\Models\Category;
 use App\Models\RecurringTask;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -20,60 +22,60 @@ class TaskFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id'       => User::factory(),
-            'category_id'   => Category::factory(),
+            'user_id' => User::factory(),
+            'category_id' => Category::factory(),
             'recurring_task_id' => null,
-            'title'         => fake()->sentence(rand(3, 8)),
+            'title' => fake()->sentence(rand(3, 8)),
             'description' => fake()->optional(0.7)->paragraph() ?? fake()->sentence(),
-            'task_date'     => fake()->dateTimeBetween('-30  days', '+30 days'),
-            'completed_at'  => null,
+            'task_date' => fake()->dateTimeBetween('-30  days', '+30 days'),
+            'completed_at' => null,
         ];
     }
 
     public function forRecurringTask(RecurringTask $recurringTask): static
     {
-        return $this->state(fn (array $attributes) =>[
+        return $this->state(fn (array $attributes) => [
             'recurring_task_id' => $recurringTask->id,
-            'user_id'           => $recurringTask->user_id,
-            'category_id'       => $recurringTask->category_id,
-            'title'             => $recurringTask->title,
-            'description'       => $recurringTask->description,
+            'user_id' => $recurringTask->user_id,
+            'category_id' => $recurringTask->category_id,
+            'title' => $recurringTask->title,
+            'description' => $recurringTask->description,
         ]);
     }
 
-    public function completed() :static
+    public function completed(): static
     {
         return $this->state(
-            function(array $attributes) {
-                $taskDate  = fake()->dateTimeBetween('-30  days', 'now');
+            function (array $attributes) {
+                $taskDate = fake()->dateTimeBetween('-30  days', 'now');
 
                 return [
                     'task_date' => $taskDate,
-                    'completed_at' => fake()->dateTimeBetween($taskDate , 'now'),
+                    'completed_at' => fake()->dateTimeBetween($taskDate, 'now'),
                 ];
             }
         );
     }
 
-    public function withoutCategory():static
+    public function withoutCategory(): static
     {
-        return $this->state(fn (array $attributes) =>[
+        return $this->state(fn (array $attributes) => [
             'category_id' => null,
         ]);
     }
 
-    public function today():static
+    public function today(): static
     {
-        return $this->state(fn (array $attributes) =>[
+        return $this->state(fn (array $attributes) => [
             'task_date' => now()->startOfDay(),
         ]);
     }
 
-    public function overdue() :static
+    public function overdue(): static
     {
-        return $this->state(fn (array $attributes) =>[
-            'task_date'     => fake()->dateTimeBetween('-60 days', '-1 days'),
-            'completed_at' => null
+        return $this->state(fn (array $attributes) => [
+            'task_date' => fake()->dateTimeBetween('-60 days', '-1 days'),
+            'completed_at' => null,
         ]);
     }
 }

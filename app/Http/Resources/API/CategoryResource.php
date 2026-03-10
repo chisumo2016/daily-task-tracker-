@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Resources\API;
 
 use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
 
 /**
  * @mixin Category
@@ -20,10 +21,10 @@ class CategoryResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'id'            => $this->uuid,
-            'name'          => $this->name,
-            'created_at'    => $this->created_at?->format('M d, Y g:i A'),
-            'updated_at'    => $this->created_at?->format('M d, Y g:i A'),
+            'id' => $this->uuid,
+            'name' => $this->name,
+            'created_at' => $this->created_at?->format('M d, Y g:i A'),
+            'updated_at' => $this->created_at?->format('M d, Y g:i A'),
         ];
     }
 }

@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
 use App\Enums\TaskFrequency;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
 
 class StoreRecurringTaskRequest extends FormRequest
 {
@@ -24,23 +26,23 @@ class StoreRecurringTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title'         => ['required', 'string', 'max:255'],
-            'description'   => ['nullable', 'string'],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string'],
             'category_uuid' => ['nullable', 'uuid'],
-            'frequency'     => ['required', Rule::enum(TaskFrequency::class)],
-            'days'          => ['nullable', 'array'],
-            'days.*'        => ['string', Rule::in(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])],
-            'day_of_month'  => ['nullable', 'integer', 'min:1', 'max:31'],
-            'start_date'    => ['nullable', 'date'],
-            'end_date'      => ['nullable', 'date', 'after_or_equal:start_date'],
+            'frequency' => ['required', Rule::enum(TaskFrequency::class)],
+            'days' => ['nullable', 'array'],
+            'days.*' => ['string', Rule::in(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'])],
+            'day_of_month' => ['nullable', 'integer', 'min:1', 'max:31'],
+            'start_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'title.required'        => 'Please enter a title.',
-            'frequency.required'    => 'Please select a frequency.',
+            'title.required' => 'Please enter a title.',
+            'frequency.required' => 'Please select a frequency.',
             'end_date.after_or_equal' => 'The end date must be on or after the start date.',
         ];
     }

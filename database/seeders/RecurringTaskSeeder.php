@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
+use App\Models\User;
 use App\Enums\TaskFrequency;
 use App\Models\RecurringTask;
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class RecurringTaskSeeder extends Seeder
@@ -16,26 +17,25 @@ class RecurringTaskSeeder extends Seeder
     public function run(): void
     {
         $users = User::with('categories')->get();
-        $frequencies =  TaskFrequency::cases();
+        $frequencies = TaskFrequency::cases();
 
         foreach ($users as $user) {
             $categories = $user->categories;
 
-            for ($i = rand(1,15) ; $i <=20; $i++) {
-                $frequency     = fake()->randomElement($frequencies); // weely , month
+            for ($i = rand(1, 15); $i <= 20; $i++) {
+                $frequency = fake()->randomElement($frequencies); // weely , month
                 $recurringTask = RecurringTask::factory()->for($categories->random())->for($user);
 
+                match ($frequency) {
+                    TaskFrequency::Daily => $recurringTask->daily(),
+                    TaskFrequency::Weekdays => $recurringTask->weekdays(),
+                    TaskFrequency::Weekly => $recurringTask->weekly(),
+                    TaskFrequency::Monthly => $recurringTask->monthly(),
 
-            match ($frequency){
-                TaskFrequency::Daily    => $recurringTask->daily(),
-                TaskFrequency::Weekdays => $recurringTask->weekdays(),
-                TaskFrequency::Weekly   =>$recurringTask->weekly(),
-                TaskFrequency::Monthly  =>$recurringTask->monthly(),
-
-            };
+                };
 
                 $recurringTask->create();
-         }
+            }
         }
     }
 }

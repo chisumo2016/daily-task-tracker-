@@ -1,14 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\Category;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use App\Models\Category;
 
 class CategoryPolicy
 {
-
     /**
      * Determine whether the user can update the model.
      */
@@ -16,5 +16,4 @@ class CategoryPolicy
     {
         return $category->user()->is($user);
     }
-
 }

@@ -1,30 +1,32 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Auth;
 
-use App\Actions\Auth\RegisterUser;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\LoginRequest;
-use App\Http\Requests\RegisterRequest;
 use Auth;
-use Illuminate\Auth\AuthManager;
-use Illuminate\Contracts\Routing\UrlGenerator;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Routing\Redirector;
-
 use Illuminate\View\Factory;
-use Illuminate\View\View;
+use Illuminate\Auth\AuthManager;
+use App\Actions\Auth\RegisterUser;
+use Illuminate\Routing\Redirector;
+use App\Http\Requests\LoginRequest;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Http\Requests\RegisterRequest;
+use Illuminate\Contracts\Routing\UrlGenerator;
 
 class AuthController extends Controller
 {
     public function __construct(
-        private readonly AuthManager $auth ,
-        private  readonly Redirector $redirector ,
-        private  readonly  UrlGenerator $url,
-        private readonly Factory $view){ }
+        private readonly AuthManager $auth,
+        private readonly Redirector $redirector,
+        private readonly UrlGenerator $url,
+        private readonly Factory $view)
+    {
+    }
 
-    public  function  showLoginForm()
+    public function showLoginForm()
     {
         return $this->view->make('auth.login');
     }
@@ -36,16 +38,15 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request)
     {
-        /*Authentication Logic*/
-        if ($this->auth->attempt($request->only('email' , 'password'), $request->boolean('remember'))) {
+        /* Authentication Logic */
+        if ($this->auth->attempt($request->only('email', 'password'), $request->boolean('remember'))) {
 
             $request->session()->regenerate();
 
             return $this->redirector->intended(route('dashboard', absolute: false));
         }
 
-
-        //return back()->withInput()->withErrors(['email' => 'These credentials do not match our records']);
+        // return back()->withInput()->withErrors(['email' => 'These credentials do not match our records']);
         return $this->redirector->back()
             ->withErrors(['email' => 'These credentials do not match our records'])
             ->withInput($request->except('password'));
@@ -55,7 +56,7 @@ class AuthController extends Controller
     {
         $user = $registerUser->handle($request->validated());
 
-        $this->auth->login($user); //Auth::login($user);
+        $this->auth->login($user); // Auth::login($user);
 
         return $this->redirector->intended($this->url->route('dashboard', absolute: false));
 
@@ -67,10 +68,9 @@ class AuthController extends Controller
 
         $request->session()->invalidate();
 
-        $request->session()->regenerateToken();  //new crsf token
+        $request->session()->regenerateToken();  // new crsf token
 
         return $this->redirector->to('/');
 
     }
-
 }

@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterRequest extends FormRequest
 {
@@ -23,19 +25,19 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'      => ['required' , 'string' , 'max:255'],
-            'email'     => ['required' , 'string' , 'email' , 'max:255', 'unique:users,email'],
-            'password'  => ['required' ,  'string', 'confirmed', Password::defaults()],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required',  'string', 'confirmed', Password::defaults()],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'name.required'     => 'Please enter your name',
-            'email.required'    => 'Please enter your email address',
-            'email.email'       => 'Please enter a valid email address',
-            'email.unique'      => 'This email address is already registered',
+            'name.required' => 'Please enter your name',
+            'email.required' => 'Please enter your email address',
+            'email.email' => 'Please enter a valid email address',
+            'email.unique' => 'This email address is already registered',
             'password.required' => 'Please enter password',
             'password.confirmed' => 'The password confirmation does not match',
         ];

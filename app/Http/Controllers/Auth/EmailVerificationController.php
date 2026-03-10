@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Auth;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Http\Request;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 class EmailVerificationController extends Controller
 {
@@ -16,10 +18,11 @@ class EmailVerificationController extends Controller
         if ($request->user()->hasVerifiedEmail()) {
             return redirect()->intended(route('dashboard', absolute: false));
         }
+
         return view('auth.verify-email');
     }
 
-    public  function  verify(EmailVerificationRequest $request): RedirectResponse
+    public function verify(EmailVerificationRequest $request): RedirectResponse
     {
 
         $request->fulfill();
@@ -33,7 +36,7 @@ class EmailVerificationController extends Controller
             return redirect()->intended(route('dashboard', absolute: false));
         }
 
-        //otherwise
+        // otherwise
         $request->user()->sendEmailVerificationNotification();
 
         return back()->with('status', 'verification-link-sent');

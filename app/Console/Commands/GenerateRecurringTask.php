@@ -1,16 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands;
 
+use Carbon\Carbon;
+use App\Models\Task;
+use Illuminate\Support\Str;
 use App\Enums\TaskFrequency;
 use App\Models\RecurringTask;
-use App\Models\Task;
-use Carbon\Carbon;
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
-
+use Illuminate\Database\Eloquent\Builder;
 
 class GenerateRecurringTask extends Command
 {
@@ -33,33 +34,31 @@ class GenerateRecurringTask extends Command
      */
     public function handle()
     {
-        //1: Determine which date we're generating the tasks for (default it to today }
+        // 1: Determine which date we're generating the tasks for (default it to today }
         $targetDate = today();
 
-        //1: Find all recurring task templates that are within their date and are no not marked as soft deleted
+        // 1: Find all recurring task templates that are within their date and are no not marked as soft deleted
         $recurringTaskQuery = RecurringTask::query()
-            ->where(fn(Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
-            ->where(fn(Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
-            ->whereDoesntHave('tasks',fn($q) => $q->whereDate('task_date', $targetDate));
+            ->where(fn (Builder $query) => $query->whereNull('start_date')->orWhere('start_date', '<=', $targetDate))
+            ->where(fn (Builder $query) => $query->whereNull('end_date')->orWhere('end_date', '>=', $targetDate))
+            ->whereDoesntHave('tasks', fn ($q) => $q->whereDate('task_date', $targetDate));
 
         $totalRecurringTasks = $recurringTaskQuery->count();
 
         if (! $totalRecurringTasks) {
-            $this->info("No active recurring tasks found");
+            $this->info('No active recurring tasks found');
 
             return self::FAILURE;
         }
 
         $this->info('Processing ', $totalRecurringTasks . ' recurring tasks templates.....');
 
-
         $created = 0;
         $skipped = 0;
 
-
         $recurringTaskQuery->chunkById(
             250,
-            function (Collection $recurringTasks) use ($targetDate, &$skipped, &$created) {
+            function (Collection $recurringTasks) use ($targetDate, &$skipped, &$created): void {
                 try {
                     $insertTaskBatch = [];
 
@@ -72,9 +71,9 @@ class GenerateRecurringTask extends Command
                                 continue;
                             }
 
-                            $now = new \DateTime();
-                            //Create tha task instance
-                            $insertTaskBatch[] =[
+                            $now = new \DateTime;
+                            // Create tha task instance
+                            $insertTaskBatch[] = [
                                 'uuid' => (string) Str::uuid7(),
                                 'user_id' => $recurringTask->user_id,
                                 'category_id' => $recurringTask->category_id,
@@ -82,26 +81,26 @@ class GenerateRecurringTask extends Command
                                 'description' => $recurringTask->description,
                                 'recurring_task_id' => $recurringTask->id,
                                 'task_date' => $targetDate,
-                                'created_at' =>$now,
-                                'updated_at' =>$now,
+                                'created_at' => $now,
+                                'updated_at' => $now,
                             ];
-                        }catch (\Exception $exception){
+                        } catch (\Exception $exception) {
                             report($exception);
                         }
 
                     }
 
-                    if ($insertTaskBatch){
+                    if ($insertTaskBatch) {
                         Task::insert($insertTaskBatch);
 
                         $created += count($insertTaskBatch);
                     }
-                }catch (\Exception $exception){
+                } catch (\Exception $exception) {
                     report($exception);
                 }
-        });
+            });
 
-        //Output feedback so we know what happeend
+        // Output feedback so we know what happeend
 
         /** cd /path-to-your-project && php artisan schedule:run*/
         $this->info('Created ' . $created . ' recurring tasks');
@@ -118,7 +117,7 @@ class GenerateRecurringTask extends Command
     private function isRecurringTaskDue(RecurringTask $recurringTask, Carbon $targetDate): ?bool
     {
         // if frequency == daily  return true , weekdays return true if its weekday or false otherwise
-        //if its weekly check the weekly schedule and if its monthly check monthly
+        // if its weekly check the weekly schedule and if its monthly check monthly
 
         return match ($recurringTask->frequency) {
             TaskFrequency::Daily => true,
@@ -135,17 +134,18 @@ class GenerateRecurringTask extends Command
     {
         $config = $recurringTask->frequency_config;
 
-        if (!$config || !isset($config['days']) || !is_array($config['days'])) {
+        if (! $config || ! isset($config['days']) || ! is_array($config['days'])) {
             return false;
         }
-        return in_array($targetDate->englishDayOfWeek, $config['days']);
+
+        return in_array($targetDate->englishDayOfWeek, $config['days'], true);
     }
 
     private function isMonthlyRecurringTaskDue(RecurringTask $recurringTask, Carbon $targetDate): bool
     {
         $config = $recurringTask->frequency_config;
 
-        if (!$config || !isset($config['days'])) {
+        if (! $config || ! isset($config['days'])) {
             return false;
         }
 
@@ -154,5 +154,3 @@ class GenerateRecurringTask extends Command
         return $targetDate->day === $dayOfMonth;
     }
 }
-
-

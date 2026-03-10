@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components;
 
 use Closure;
-use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Illuminate\Contracts\View\View;
 
 class StatCard extends Component
 {
@@ -14,7 +16,8 @@ class StatCard extends Component
         public string $description = '',
         public string $color = 'indigo',
         public bool $highlight = false,
-    ) {}
+    ) {
+    }
 
     /**
      * @return array<string, string>

@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Foundation\Http\FormRequest;
 
 class ResetPasswordRequest extends FormRequest
 {
@@ -23,17 +25,17 @@ class ResetPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-                'token' => ['required' ,'string'],
-                'email' => ['required', 'email'],
-                'password' => ['required','confirmed' , Password::default()],
+            'token' => ['required', 'string'],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', Password::default()],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'email.required'    => 'Please enter your email address.',
-            'email.email'       => 'Please enter a valid email address.',
+            'email.required' => 'Please enter your email address.',
+            'email.email' => 'Please enter a valid email address.',
             'password.required' => 'Please enter your password.',
             'password.confirmed' => 'Please confirmation does not match your password.',
         ];

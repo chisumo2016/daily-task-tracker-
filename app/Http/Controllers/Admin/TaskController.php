@@ -1,25 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
-use App\Actions\Category\GetCategories;
-use App\Actions\Category\ResolveCategory;
+use App\Models\Task;
+use App\Models\Category;
+use Illuminate\View\View;
+use Illuminate\Http\Request;
 use App\Actions\Task\CreateTask;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use App\Actions\Category\GetCategories;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
-use App\Models\Category;
-use App\Models\Task;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
+use App\Actions\Category\ResolveCategory;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
-
 
 class TaskController extends Controller
 {
-
-    public function __construct(private  readonly GetCategories $getCategories)
+    public function __construct(private readonly GetCategories $getCategories)
     {
     }
 
@@ -35,7 +35,7 @@ class TaskController extends Controller
         if ($request->filled('category_uuid')) {
             $category = Category::where('uuid', $request->category_id)->first();
 
-            if (!$category || $request->user()->cannot('manage', $category)) {
+            if (! $category || $request->user()->cannot('manage', $category)) {
                 throw ValidationException::withMessages([
                     'category_uuid' => 'The given category does not exist.',
                 ]);
@@ -43,7 +43,7 @@ class TaskController extends Controller
         }
 
         $tasks = $user->tasks()->with('category')
-            ->when($request->status === 'completed', fn ($query) =>$query->whereNotNull('completed_at'))
+            ->when($request->status === 'completed', fn ($query) => $query->whereNotNull('completed_at'))
             ->when($request->status === 'incomplete', fn ($query) => $query->whereNull('completed_at'))
             ->when($category, fn ($query) => $query->where('category_id', $category->id))
             ->when($request->filled('date_from'), fn ($query) => $query->whereDate('task_date', '>=', $request->date_from))
@@ -52,12 +52,12 @@ class TaskController extends Controller
             ->paginate()
             ->withQueryString();
 
-       //$categories = $user->categories()->orderBy('name')->get();
+        // $categories = $user->categories()->orderBy('name')->get();
 
         $categories = $this->getCategories->execute($request->user()->id);
-       //$categories = $user->categories()->orderBy('name')->pluck('name','id')->toArray();
+        // $categories = $user->categories()->orderBy('name')->pluck('name','id')->toArray();
 
-       //dd($categories);
+        // dd($categories);
 
         return view('admin.pages.tasks.index', compact('tasks', 'categories'));
     }
@@ -69,7 +69,7 @@ class TaskController extends Controller
     {
         $categories = $this->getCategories->execute($request->user()->id);
 
-        return view('admin.pages.tasks.create',['categories' => $categories ,'task' => new Task()]);
+        return view('admin.pages.tasks.create', ['categories' => $categories, 'task' => new Task]);
     }
 
     /**
@@ -89,9 +89,9 @@ class TaskController extends Controller
     {
         $task->load('category');
 
-        //$categories = $task->user->categories()->orderBy('name')->pluck('name')->get();
-        //$categories = $request->user()->categories()->orderBy('name')->pluck('name','uuid')->get()->toArray();
-        //dd($categories);
+        // $categories = $task->user->categories()->orderBy('name')->pluck('name')->get();
+        // $categories = $request->user()->categories()->orderBy('name')->pluck('name','uuid')->get()->toArray();
+        // dd($categories);
 
         $categories = $this->getCategories->execute($request->user()->id);
 
@@ -133,7 +133,7 @@ class TaskController extends Controller
 
         $task->save();
 
-        //return  response()->json(['completed' => $task->completed_at !== null]);
+        // return  response()->json(['completed' => $task->completed_at !== null]);
 
         $message = $task->completed_at ? 'Task marked as completed' : 'Task marked as incomplete';
 

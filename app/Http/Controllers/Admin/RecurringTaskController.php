@@ -1,17 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Admin;
 
+use App\Models\Category;
+use Illuminate\View\View;
 use App\Enums\TaskFrequency;
+use Illuminate\Http\Request;
+use App\Models\RecurringTask;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use App\Http\Requests\StoreRecurringTaskRequest;
 use App\Http\Requests\UpdateRecurringTaskRequest;
-use App\Models\Category;
-use App\Models\RecurringTask;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class RecurringTaskController extends Controller
 {
@@ -27,10 +29,9 @@ class RecurringTaskController extends Controller
             ->latest()
             ->paginate();
 
-
         $catetegories = $user->categories()->orderBy('name')->get()->pluck('name', 'uuid')->toarray();
 
-        return view('admin.pages.recurring-tasks.index', compact('recurringTasks','catetegories'));
+        return view('admin.pages.recurring-tasks.index', compact('recurringTasks', 'catetegories'));
     }
 
     /**

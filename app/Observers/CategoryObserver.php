@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Observers;
 
 use App\Models\Category;
@@ -7,7 +9,7 @@ use App\Services\CategoryCacheService;
 
 class CategoryObserver
 {
-    public function __construct(private  readonly  CategoryCacheService $categoryCacheService)
+    public function __construct(private readonly CategoryCacheService $categoryCacheService)
     {
     }
 
@@ -34,5 +36,4 @@ class CategoryObserver
     {
         $this->categoryCacheService->clear($category->user_id);
     }
-
 }

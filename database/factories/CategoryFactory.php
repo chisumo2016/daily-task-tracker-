@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\User;
@@ -18,7 +20,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => fake()->words(rand(1,3),true),
+            'name' => fake()->words(rand(1, 3), true),
             'user_id' => User::factory(),
         ];
     }

@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
-use App\Enums\TaskFrequency;
-use App\Models\Category;
-use App\Models\RecurringTask;
 use App\Models\User;
+use App\Models\Category;
+use App\Enums\TaskFrequency;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,58 +22,54 @@ class RecurringTaskFactory extends Factory
     public function definition(): array
     {
         return [
-                'title'         => fake()->sentence(rand(3, 8)),
-                'user_id'       => User::factory(),
-                'category_id'   => Category::factory(),
-                 'description'  => fake()->optional(0.7)->paragraph,
-                'frequency'     => TaskFrequency::Daily->value,
-                'frequency_config' => null,
-                'start_date'    => now()->startOfDay(),
-                'end_date'      => null,
-
+            'title' => fake()->sentence(rand(3, 8)),
+            'user_id' => User::factory(),
+            'category_id' => Category::factory(),
+            'description' => fake()->optional(0.7)->paragraph,
+            'frequency' => TaskFrequency::Daily->value,
+            'frequency_config' => null,
+            'start_date' => now()->startOfDay(),
+            'end_date' => null,
 
         ];
     }
 
-
-    public function daily():static
+    public function daily(): static
     {
-        return $this->state(fn(array $attributes) =>[
-            'frequency'         => TaskFrequency::Daily->value,
-            'frequency_config'  => null
+        return $this->state(fn (array $attributes) => [
+            'frequency' => TaskFrequency::Daily->value,
+            'frequency_config' => null,
         ]);
     }
 
-    public function weekdays():static
+    public function weekdays(): static
     {
-        return $this->state(fn(array $attributes) =>[
-            'frequency'         => TaskFrequency::Weekdays->value,
-            'frequency_config'      => null
+        return $this->state(fn (array $attributes) => [
+            'frequency' => TaskFrequency::Weekdays->value,
+            'frequency_config' => null,
         ]);
     }
 
-    public function weekly(array $days = ['monday']):static
+    public function weekly(array $days = ['monday']): static
     {
-        return $this->state(fn(array $attributes) =>[
-            'frequency'         => TaskFrequency::Weekly->value,
-            'frequency_config'  =>['days' => $days]
+        return $this->state(fn (array $attributes) => [
+            'frequency' => TaskFrequency::Weekly->value,
+            'frequency_config' => ['days' => $days],
         ]);
     }
 
-    public function monthly(int $day = 1 ):static
+    public function monthly(int $day = 1): static
     {
-        return $this->state(fn(array $attributes) =>[
-            'frequency'         => TaskFrequency::Monthly->value,
-            'frequency_config'  =>['days' => $day]
+        return $this->state(fn (array $attributes) => [
+            'frequency' => TaskFrequency::Monthly->value,
+            'frequency_config' => ['days' => $day],
         ]);
     }
 
-    public function withEndDate(string|null $endDate = '+1 year'):static
+    public function withEndDate(?string $endDate = '+1 year'): static
     {
-        return $this->state(fn(array $attributes) =>[
+        return $this->state(fn (array $attributes) => [
             'end_date' => $endDate ? now()->modify($endDate) : null,
         ]);
     }
-
-
 }

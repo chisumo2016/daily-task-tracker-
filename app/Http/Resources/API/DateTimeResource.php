@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Resources\API;
 
 use Carbon\CarbonInterface;
@@ -20,14 +22,14 @@ class DateTimeResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        if ($this-$this->resource == null) {
-            return  [];
+        if ($this - $this->resource == null) {
+            return [];
         }
 
-        return  [
-            'display'   =>  $this->resource->format($this->includeTime ? 'M d, Y g:i A': 'M d, Y'),
-            'iso'       => $this->resource->toIso8601String(),
-            'dateTime'  => $this->resource-->format($this->includeTime ? 'Y-m-d H:i:s' : 'Y-m-d'),
+        return [
+            'display' => $this->resource->format($this->includeTime ? 'M d, Y g:i A' : 'M d, Y'),
+            'iso' => $this->resource->toIso8601String(),
+            'dateTime' => $this->resource-- > format($this->includeTime ? 'Y-m-d H:i:s' : 'Y-m-d'),
         ];
     }
 }

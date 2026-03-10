@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class UpdateTaskRequest extends FormRequest
 {
@@ -24,11 +25,11 @@ class UpdateTaskRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string' ,'max:255'],
+            'description' => ['nullable', 'string', 'max:255'],
             'category_id' => ['nullable'],
             'task_date' => ['nullable', 'date'],
-            //'category_uuid' => ['nullable', 'uuid'],
-            //'is_recurring' => ['nullable', 'boolean'],
+            // 'category_uuid' => ['nullable', 'uuid'],
+            // 'is_recurring' => ['nullable', 'boolean'],
         ];
     }
 

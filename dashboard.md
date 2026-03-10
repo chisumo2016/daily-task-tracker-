@@ -120,3 +120,25 @@
                        return  $category;
                     }
                 }
+
+# CODE QUALITY TOOLKIT
+    There are three tools , three layers of quality
+    
+    Laravel Pint : Build on PHP CS Fixer
+        Laravel Code Formatter
+        Build on PHP CS Fixer  , Pre-installed with Laravel Zero config needed
+         PRESETS: Laravel (default)  PR-12   Symphoby
+
+    PHP STAN    : Static Analysis
+        Analyzes my code without running it .
+        Finds bugs before your write tests
+
+    RECTOR      : Autimated Refactoring
+        Transform your code - upgrades snyanx , applies conventions automatically
+            Constructor promotion, match etc
+            Apply new Laravel Conversions
+            Automate large-scale refactoring
+    
+        . Enforce consistency as your codebase grows
+        . Catch issues in team and AI-generated code
+        . Automated what you should't review manually
