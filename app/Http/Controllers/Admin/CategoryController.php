@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Category\CreateCategory;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
@@ -35,11 +36,12 @@ class CategoryController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreCategoryRequest $request)
+    public function store(StoreCategoryRequest $request, CreateCategory $creatCategory)
     {
         $categoryData = $request->validated();
+        $creatCategory->execute($categoryData, $request->user());
 
-        $category = $request->user()->categories()->create($categoryData);
+        //$category = $request->user()->categories()->create($categoryData);
 
         return to_route('categories.index')->with('success', 'Category created successfully');
 

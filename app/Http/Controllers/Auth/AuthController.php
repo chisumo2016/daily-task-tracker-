@@ -6,15 +6,13 @@ use App\Actions\Auth\RegisterUser;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
-use App\Models\User;
 use Auth;
 use Illuminate\Auth\AuthManager;
-use Illuminate\Auth\Events\Registered;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
-use Illuminate\Validation\ValidationException;
+
 use Illuminate\View\Factory;
 use Illuminate\View\View;
 
@@ -26,12 +24,12 @@ class AuthController extends Controller
         private  readonly  UrlGenerator $url,
         private readonly Factory $view){ }
 
-    public  function  showLoginForm(): \View
+    public  function  showLoginForm()
     {
         return $this->view->make('auth.login');
     }
 
-    public function showRegistrationForm() : View
+    public function showRegistrationForm()
     {
         return $this->view->make('auth.register');
     }

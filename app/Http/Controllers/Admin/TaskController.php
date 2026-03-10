@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\Category\GetCategories;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
@@ -44,7 +45,10 @@ class TaskController extends Controller
             ->paginate()
             ->withQueryString();
 
-        $categories = $user->categories()->orderBy('name')->get();
+       $categories = $user->categories()->orderBy('name')->get();
+       //$categories = $user->categories()->orderBy('name')->pluck('name','id')->toArray();
+
+       //dd($categories);
 
         return view('admin.pages.tasks.index', compact('tasks', 'categories'));
     }
@@ -52,9 +56,9 @@ class TaskController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create(Request $request): View
+    public function create(Request $request, GetCategories $getCategories)
     {
-        $categories = $request->user()->categories()->orderBy('name')->get();
+        $categories = $getCategories->execute($request->user());
 
         return view('admin.pages.tasks.create',['categories' => $categories ,'task' => new Task()]);
     }
@@ -89,11 +93,13 @@ class TaskController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Task $task): View
+    public function edit(Request $request, Task $task)
     {
         $task->load('category');
 
-        $categories = $task->user->categories()->orderBy('name')->get();
+        //$categories = $task->user->categories()->orderBy('name')->pluck('name')->get();
+        $categories = $request->user()->categories()->orderBy('name')->pluck('name','uuid')->get()->toArray();
+        dd($categories);
 
 
         return view('admin.pages.tasks.edit', compact('task', 'categories'));

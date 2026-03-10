@@ -25,3 +25,59 @@
             'email' =>'These credentials do not match our records',
         ]);
 
+       YOU CAN CHOOSE BOTH OR ONE OF THESE
+        1: ACTION   HANDLE - BUSINESS FLOW
+        2: SERVICE  HANDLE - EXTERNAL INTEGRATION EG API , THIRD PART INTEGRATION
+
+    php artisan make:class Actions/Auth/RegisterUser
+    php artisan make:class Actions/Category/GetCategories
+
+            public  function execute(User $user) : array
+                {
+                    return $user->categories()->orderBy('name')->pluck('name')->toArray();
+                    //return $user->categories()->orderBy('name')->pluck('name')->get();
+                }
+
+            public  function execute(int $userId) : array
+            {
+                return Category::query()
+                    ->where('user_id', $userId)
+                    ->orderBy('name')
+                    ->pluck('name')
+                    ->toArray();
+            }
+
+    TALK ABOUT CACHING
+                class GetCategories
+                    {
+                    public  function execute(int $userId) : array
+                    {
+                    //return $user->categories()->orderBy('name')->pluck('name');
+                    //return $user->categories()->orderBy('name')->pluck('name')->get();
+                    
+                            return Cache::remember('categories.user.' . $userId,  3600 , fn() => Category::query()
+                                ->where('user_id', $userId)
+                                ->orderBy('name')
+                                ->pluck('name')
+                                ->toArray());
+                        }
+                    }
+
+     SERVICE CLASS 
+            php artisan make:class Services/CategoryCacheService
+
+    php artisan make:class Actions/Category/CreateCategory
+         public  function execute(array $categoryData, User $user)
+            {
+                $category = new Category();
+                $category->user_id = $user->id;
+                $category->fill($categoryData);
+                
+                $category->save();
+                
+                $request->user()->categories()->create($categoryData);
+            }
+
+# MODEL OBSERVER
+    
+
